@@ -5,8 +5,8 @@ stages:
     deps:
     - path: data/raw/bike.csv
       hash: md5
-      md5: fc7d423afbce5699a61ac1a8acc533b8
-      size: 562742
+      md5: 7747b2efcdd3801b83c1cfce2d600c15
+      size: 1144308
     - path: src/bike.py
       hash: md5
       md5: c2d8efdd8a57a65e92810794ba981855
@@ -18,16 +18,16 @@ stages:
     outs:
     - path: data/prepared
       hash: md5
-      md5: b704520c3e69ac45102a1bc8993f4f23.dir
-      size: 469176
+      md5: 8dce3da6581dccaaa171900880720bf2.dir
+      size: 944753
       nfiles: 1
   split:
     cmd: python src/split.py
     deps:
     - path: data/prepared
       hash: md5
-      md5: b704520c3e69ac45102a1bc8993f4f23.dir
-      size: 469176
+      md5: 8dce3da6581dccaaa171900880720bf2.dir
+      size: 944753
       nfiles: 1
     - path: src/bike.py
       hash: md5
@@ -44,16 +44,16 @@ stages:
     outs:
     - path: data/split
       hash: md5
-      md5: 3226a00b98276a34a1169f64098cec7c.dir
-      size: 469268
+      md5: 59841be4bb63765e3c9c72424794925d.dir
+      size: 944845
       nfiles: 2
   train:
     cmd: python src/train.py
     deps:
     - path: data/split/train.csv
       hash: md5
-      md5: 215e4bb56ae129088236a389edcd58c2
-      size: 432559
+      md5: 79faf9e197384030ab578fe99e5624e9
+      size: 907847
     - path: src/bike.py
       hash: md5
       md5: c2d8efdd8a57a65e92810794ba981855
@@ -68,12 +68,83 @@ stages:
           experiment: bike-demand-pipeline
         train:
           learning_rate: 0.1
-          max_iter: 300
+          max_iter: 5
           max_leaf_nodes: 31
           random_state: 42
     outs:
     - path: models
       hash: md5
-      md5: 671eeaddd9615a95d9d0f7059ebc71a1.dir
-      size: 1086313
+      md5: 71426bdb1140925c099b1c0d2eed6a9c.dir
+      size: 24425
       nfiles: 2
+  compare:
+    cmd: python desafio01/compare_models.py
+    deps:
+    - path: data/split/test.csv
+      hash: md5
+      md5: d53a2c5205af26fa4c086b084773afd4
+      size: 36998
+    - path: desafio01/compare_models.py
+      hash: md5
+      md5: db4c817ae2e44e3e3e9073888fdb77a1
+      size: 3342
+    - path: models
+      hash: md5
+      md5: 71426bdb1140925c099b1c0d2eed6a9c.dir
+      size: 24425
+      nfiles: 2
+    outs:
+    - path: reports/comparacao.json
+      hash: md5
+      md5: e2540063af7d0ddbf7fd2c178595789e
+      size: 351
+  evaluate:
+    cmd: python src/evaluate.py
+    deps:
+    - path: data/split/test.csv
+      hash: md5
+      md5: d53a2c5205af26fa4c086b084773afd4
+      size: 36998
+    - path: models
+      hash: md5
+      md5: 71426bdb1140925c099b1c0d2eed6a9c.dir
+      size: 24425
+      nfiles: 2
+    - path: src/bike.py
+      hash: md5
+      md5: c2d8efdd8a57a65e92810794ba981855
+      size: 1911
+    - path: src/evaluate.py
+      hash: md5
+      md5: df677a43004c332897b3f0630b4c732c
+      size: 761
+    outs:
+    - path: metrics.json
+      hash: md5
+      md5: 5b598ff759abf7da8cc20866270bf662
+      size: 89
+  plot:
+    cmd: python src/plot.py
+    deps:
+    - path: data/split/test.csv
+      hash: md5
+      md5: d53a2c5205af26fa4c086b084773afd4
+      size: 36998
+    - path: models
+      hash: md5
+      md5: 71426bdb1140925c099b1c0d2eed6a9c.dir
+      size: 24425
+      nfiles: 2
+    - path: src/bike.py
+      hash: md5
+      md5: c2d8efdd8a57a65e92810794ba981855
+      size: 1911
+    - path: src/plot.py
+      hash: md5
+      md5: 687a520f301d4c62b7557831af2c1d03
+      size: 1336
+    outs:
+    - path: reports/previsto_vs_real.png
+      hash: md5
+      md5: 3167771d0ba1c7a51137f1c4611844af
+      size: 115730
